@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Consulta de lançamentos contábeis — filtros, exportação e indicadores para integração com Sankhya ERP.">
+<meta property="og:title" content="UP Brasil — Lançamentos Contábeis">
+<meta property="og:description" content="Interface de consulta de lançamentos contábeis com filtros, KPIs e exportação (CSV/Excel).">
+<meta property="og:type" content="website">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: https:;">
+<meta http-equiv="Cache-Control" content="no-cache">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>UP Brasil — Lançamentos Contábeis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@700;800&display=swap">
+<style>
+:root {
+  --up-yellow:#FDB827; --up-yellow2:#F5A623; --up-dark:#1A1A1A;
+  --bg:#F4F6F9; --surface:#FFFFFF; --surface2:#FAFBFC; --border:#E2E8F0;
+  --text:#1E2A38; --muted:#6B7A8D; --success:#16A34A; --danger:#DC2626; --info:#2563EB;
+  --shadow:0 10px 30px rgba(15,23,42,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Barlow',sans-serif;background:var(--bg);color:var(--text)}
+button,input,select{font:inherit}
+.skip-link{position:absolute;left:12px;top:-48px;z-index:1001;background:#111;color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:700;transition:top .2s ease}
+.skip-link:focus{top:12px}
+.visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.is-hidden{display:none!important}
+.gadget-header{background:linear-gradient(135deg,var(--up-yellow) 0%,var(--up-yellow2) 100%);padding:0 28px;display:flex;align-items:center;height:68px;gap:18px;position:relative;overflow:hidden;box-shadow:0 4px 18px rgba(253,184,39,.35)}
+.gadget-header::before{content:'';position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.10)}
+.logo-box{display:flex;align-items:center;gap:14px;z-index:1}.logo-emblem{width:46px;height:46px;background:rgba(255,255,255,.25);border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;color:#fff;letter-spacing:-1px;border:2px solid rgba(255,255,255,.35)}.logo-name{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;color:#fff;letter-spacing:.5px;line-height:1}.header-title h1{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:19px;color:#fff;font-weight:700}.header-sub{font-size:11px;color:rgba(255,255,255,.85);font-weight:600;letter-spacing:.7px;text-transform:uppercase}.page{padding:18px 28px 24px}
+.filters-card,.table-wrap,.kpi-card,.debug-panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow)}
+.filters-card{padding:18px 18px 14px;margin-bottom:16px}
+.filters-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:14px}
+.filters-title{font-family:'Barlow Condensed',sans-serif;font-size:17px;margin:0}.filters-note{font-size:12px;color:var(--muted);margin-top:2px}
+.main-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end}
+.adv-grid{display:grid;grid-template-columns:repeat(3,minmax(220px,1fr));gap:16px 14px;align-items:end;margin-top:16px;padding-top:16px;border-top:1px dashed var(--border)}
+.range{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:10px;font-weight:800;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase}.field input,.field select{background:var(--surface2);border:1.5px solid var(--border);color:var(--text);padding:10px 12px;border-radius:10px;outline:none;transition:border-color .2s, box-shadow .2s}.field input:focus,.field select:focus{border-color:var(--up-yellow2);box-shadow:0 0 0 3px rgba(253,184,39,.18)}
+.lookup{position:relative}.lookup::after{content:'';position:absolute;right:10px;bottom:14px;width:8px;height:8px;opacity:.14;pointer-events:none;background:no-repeat center/8px 8px url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7A8D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='7'/><path d='M20 20l-3.5-3.5'/></svg>")}.lookup input{padding-right:22px}
+.btn{border:none;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;transition:.2s}.btn-primary{background:linear-gradient(135deg,var(--up-yellow),var(--up-yellow2));color:var(--up-dark);box-shadow:0 6px 18px rgba(253,184,39,.28)}.btn-neutral{background:#fff;border:1.5px solid var(--border);color:var(--text)}.btn-neutral:hover{border-color:#CBD5E1}.btn-link{background:#FFF9EA;border:1.5px solid #FDE68A;color:#8A5A00}.btn-link:hover{background:#FEF3C7}.btn-small{padding:8px 12px;font-size:12px}
+.advanced-panel[hidden]{display:none}.filters-summary{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:700;background:#FFF9EA;color:#6B5200;border:1px solid #FDE68A}.chip-empty{background:#F8FAFC;color:var(--muted);border-color:var(--border)}
+.kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:2px 0 16px}.kpi-card{padding:16px 18px;position:relative;overflow:hidden}.kpi-bar{position:absolute;top:0;left:0;right:0;height:3px}.yellow .kpi-bar{background:linear-gradient(90deg,var(--up-yellow),var(--up-yellow2))}.green .kpi-bar{background:linear-gradient(90deg,#16A34A,#22C55E)}.red .kpi-bar{background:linear-gradient(90deg,#DC2626,#EF4444)}.blue .kpi-bar{background:linear-gradient(90deg,#2563EB,#3B82F6)}.kpi-label{font-size:10px;font-weight:800;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase}.kpi-value{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:800;line-height:1.1;margin-top:4px}.yellow .kpi-value{color:var(--up-yellow2)}.green .kpi-value{color:var(--success)}.red .kpi-value{color:var(--danger)}.blue .kpi-value{color:var(--info)}.kpi-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.table-wrap{overflow:hidden}.tbl-top{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--border);background:var(--surface2);flex-wrap:wrap}.tbl-top h2{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:16px}.rec-badge{background:var(--up-yellow);color:var(--up-dark);font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px}.tbl-actions{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tbl-search{background:var(--surface);border:1.5px solid var(--border);padding:9px 12px;border-radius:10px;min-width:220px}
+.tbl-scroll{overflow:auto;max-height:430px}.tbl-scroll::-webkit-scrollbar{width:6px;height:6px}.tbl-scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}thead{position:sticky;top:0;z-index:2;background:linear-gradient(135deg,var(--up-yellow) 0%,var(--up-yellow2) 100%)}thead th{padding:11px 14px;text-align:left;font-size:10px;font-weight:800;color:#302814;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;border-right:1px solid rgba(255,255,255,.25)}thead th:last-child{border-right:none}tbody tr{border-bottom:1px solid var(--border)}tbody tr:nth-child(even){background:#FAFBFC}tbody tr:hover{background:#FFF9EA}tbody td{padding:10px 14px;white-space:nowrap;vertical-align:middle}.td-key{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;color:var(--info)}.td-val{font-weight:700}.td-ell{max-width:180px;overflow:hidden;text-overflow:ellipsis}.td-cred{color:var(--success)}.td-deb{color:var(--danger)}.bt,.bs{display:inline-block;padding:3px 9px;border-radius:999px;font-size:10px;font-weight:800}.bt-R{background:#DCFCE7;color:#15803D}.bt-D{background:#FEE2E2;color:#B91C1C}.bs-N{background:#FEF3C7;color:#92400E}.bs-E{background:#DCFCE7;color:#166534}.bs-C{background:#FEE2E2;color:#991B1B}.bc-S{background:#DBEAFE;color:#1D4ED8}.bc-N{background:#F1F5F9;color:#475569}
+.pag{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:11px 18px;border-top:1px solid var(--border);background:var(--surface2)}.pag-info{font-size:12px;color:var(--muted);margin-right:8px}.pb{background:#fff;border:1.5px solid var(--border);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;min-width:34px;font-weight:700}.pb.active{background:var(--up-yellow);border-color:var(--up-yellow);color:var(--up-dark)}.pb:disabled{opacity:.35;cursor:not-allowed}
+.state-box{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:58px 20px;gap:10px;color:var(--muted)}.state-icon{width:16px;height:16px;border-radius:5px;border:1px solid var(--border);background:#F8FAFC;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;opacity:.72}.state-text{font-size:14px;font-weight:700}.state-sub{font-size:12px}.status-bar{background:var(--surface);border-top:1px solid var(--border);padding:9px 28px;display:flex;gap:16px;font-size:11px;color:var(--muted)}.s-ok{color:var(--success);font-weight:700}.s-err{color:var(--danger);font-weight:700}.st-url{margin-left:auto;opacity:.5}
+.debug-panel{margin-top:14px;overflow:hidden}.debug-header{background:#16213e;padding:10px 16px;display:flex;align-items:center;gap:10px}.debug-header span{color:var(--up-yellow);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px}.debug-content{padding:14px 16px;font-family:monospace;font-size:11px;color:#a8ff78;background:#1a1a2e;max-height:200px;overflow:auto;white-space:pre-wrap}
+.toast{position:fixed;bottom:24px;right:24px;background:#1A1A1A;color:#fff;font-size:13px;font-weight:600;padding:12px 20px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none;align-items:center;gap:8px;z-index:999}.toast.show{display:flex}
+@media (max-width:1400px){.main-grid{grid-template-columns:repeat(4,minmax(160px,1fr))}.main-grid .grow{grid-column:span 2}.adv-grid{grid-template-columns:repeat(2,minmax(220px,1fr))}}
+@media (max-width:980px){.page{padding:16px}.kpi-strip{grid-template-columns:repeat(2,1fr)}.adv-grid{grid-template-columns:repeat(2,minmax(170px,1fr))}.tbl-actions{margin-left:0;width:100%}.tbl-search{flex:1;min-width:200px}}
+@media (max-width:720px){.gadget-header,.status-bar{padding-left:16px;padding-right:16px}.main-grid,.adv-grid,.range,.kpi-strip{grid-template-columns:1fr}.tbl-top{align-items:stretch}.tbl-actions{flex-direction:column;align-items:stretch}.tbl-search{min-width:unset;width:100%}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#conteudo-principal">Pular para o conteúdo principal</a>
+<div class="toast" id="toast" role="alert" aria-live="polite"><span id="toastMsg"></span></div>
+<header class="gadget-header">
+  <div class="logo-box">
+    <div class="logo-emblem" aria-hidden="true">Up</div>
+    <div>
+      <div class="logo-name">UP Brasil</div>
+      <div class="header-sub">Consulta contábil HTML5</div>
+    </div>
+  </div>
+  <div class="header-title"><h1>Lançamentos Contábeis</h1></div>
+</header>
+<main id="conteudo-principal" class="page">
+  <section class="filters-card" aria-labelledby="titulo-filtros">
+    <div class="filters-head">
+      <div>
+        <h2 id="titulo-filtros" class="filters-title">Filtros da consulta</h2>
+        <div class="filters-note">Filtros principais sempre visíveis. Critérios analíticos adicionais no painel avançado.</div>
+      </div>
+    </div>
+    <form id="filtrosLancamentos" novalidate>
+      <div class="main-grid">
+        <div class="field"><label for="fEmpresa">Empresa</label><input type="number" id="fEmpresa" value="29" min="1" step="1"></div>
+        <div class="field"><label for="fRefIni">Referência inicial</label><input type="month" id="fRefIni"></div>
+        <div class="field"><label for="fRefFin">Referência final</label><input type="month" id="fRefFin"></div>
+        <div class="field"><label for="fConciliado">Conciliado</label><select id="fConciliado"><option value="">Ambos</option><option value="S">Sim</option><option value="N">Não</option></select></div>
+        <div class="field"><label for="fTipo">Tipo lançamento</label><select id="fTipo"><option value="">Todos</option><option value="R">Crédito</option><option value="D">Débito</option></select></div>
+        <div class="field"><label for="fSit">Situação</label><select id="fSit"><option value="">Todas</option><option value="N">Normal</option><option value="E">Encerrado</option><option value="C">Cancelado</option></select></div>
+        <div class="grow"></div>
+        <button type="button" class="btn btn-primary" id="btnBuscar">Buscar</button>
+        <button type="button" class="btn btn-neutral" id="btnLimpar">Limpar</button>
+        <button type="button" class="btn btn-link" id="btnMaisFiltros" aria-expanded="false" aria-controls="advancedFilters">Mais filtros</button>
+      </div>
+      <div id="advancedFilters" class="advanced-panel" hidden>
+        <div class="adv-grid">
+          <div class="field"><label for="fNumLoteIni">Núm. lote</label><div class="range"><input id="fNumLoteIni" type="number" placeholder="De"><input id="fNumLoteFim" type="number" placeholder="Até"></div></div>
+          <div class="field"><label for="fDtMovIni">Período movimento</label><div class="range"><input id="fDtMovIni" type="date"><input id="fDtMovFim" type="date"></div></div>
+          <div class="field"><label for="fNumLancIni">Núm. lançamento</label><div class="range"><input id="fNumLancIni" type="number" placeholder="De"><input id="fNumLancFim" type="number" placeholder="Até"></div></div>
+          <div class="field"><label for="fNumDocIni">Documentos</label><div class="range"><input id="fNumDocIni" type="number" placeholder="De"><input id="fNumDocFim" type="number" placeholder="Até"></div></div>
+          <div class="field"><label for="fCodCtaIni">Conta contábil</label><div class="range"><div class="lookup"><input id="fCodCtaIni" type="text" placeholder="Conta inicial"></div><div class="lookup"><input id="fCodCtaFim" type="text" placeholder="Conta final"></div></div></div>
+          <div class="field lookup"><label for="fCodCencus">Centro de resultados</label><input id="fCodCencus" type="text" placeholder="Código do centro"></div>
+          <div class="field lookup"><label for="fCodProj">Projeto</label><input id="fCodProj" type="text" placeholder="Código do projeto"></div>
+          <div class="field lookup"><label for="fCodHist">Histórico</label><input id="fCodHist" type="text" placeholder="Código do histórico"></div>
+          <div class="field"><label for="fVlrIni">Valores</label><div class="range"><input id="fVlrIni" type="number" step="0.01" placeholder="De"><input id="fVlrFim" type="number" step="0.01" placeholder="Até"></div></div>
+        </div>
+      </div>
+      <div class="filters-summary" id="chipsResumo"></div>
+    </form>
+  </section>
+
+  <section aria-label="Indicadores">
+    <div class="kpi-strip">
+      <div class="kpi-card yellow"><div class="kpi-bar"></div><div class="kpi-label">Total lançamentos</div><div class="kpi-value" id="kpiTotal">0</div><div class="kpi-sub" id="kpiPer">Aguardando consulta</div></div>
+      <div class="kpi-card green"><div class="kpi-bar"></div><div class="kpi-label">Total créditos</div><div class="kpi-value" id="kpiCred">R$ 0,00</div><div class="kpi-sub">Tipo R</div></div>
+      <div class="kpi-card red"><div class="kpi-bar"></div><div class="kpi-label">Total débitos</div><div class="kpi-value" id="kpiDeb">R$ 0,00</div><div class="kpi-sub">Tipo D</div></div>
+      <div class="kpi-card blue"><div class="kpi-bar"></div><div class="kpi-label">Saldo líquido</div><div class="kpi-value" id="kpiSaldo">R$ 0,00</div><div class="kpi-sub">Crédito − Débito</div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="titulo-tabela">
+    <div class="table-wrap">
+      <div class="tbl-top">
+        <h2 id="titulo-tabela">Detalhamento dos lançamentos</h2>
+        <span class="rec-badge" id="recCount">0 registros</span>
+        <div class="tbl-actions">
+          <input class="tbl-search" id="tblSearch" type="search" placeholder="Filtrar no resultado carregado">
+          <button type="button" class="btn btn-neutral btn-small" id="btnExcel">Exportar Excel completo</button>
+          <button type="button" class="btn btn-neutral btn-small" id="btnCsv">Exportar CSV completo</button>
+        </div>
+      </div>
+      <div class="tbl-scroll" id="tblScroll">
+        <div class="state-box" id="statePH">
+          <div class="state-icon">UI</div>
+          <div class="state-text">Nenhuma consulta realizada</div>
+          <div class="state-sub">Use os filtros acima e clique em Buscar.</div>
+        </div>
+        <table id="mainTable" hidden aria-label="Lançamentos contábeis">
+          <caption>Detalhamento dos lançamentos contábeis retornados pela consulta</caption>
+          <thead>
+            <tr>
+              <th scope="col">Lote/Lanç.</th>
+              <th scope="col">Referência</th>
+              <th scope="col">Movimento</th>
+              <th scope="col">Nº Doc.</th>
+              <th scope="col">Nº Doc. Função</th>
+              <th scope="col">Tipo</th>
+              <th scope="col">Conc.</th>
+              <th scope="col">Conta CTB</th>
+              <th scope="col">Descrição Conta</th>
+              <th scope="col">Centro Resultado</th>
+              <th scope="col">Projeto</th>
+              <th scope="col">Histórico</th>
+              <th scope="col">Vlr. Lanç.</th>
+              <th scope="col">Crédito</th>
+              <th scope="col">Débito</th>
+              <th scope="col">Usuário</th>
+              <th scope="col">Situação</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="pag" id="pagBar" hidden>
+        <span class="pag-info" id="pagInfo"></span>
+        <button type="button" class="pb" id="btnPrev">‹</button>
+        <div id="pagNums"></div>
+        <button type="button" class="pb" id="btnNext">›</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="debug-panel" id="debugPanel">
+    <div class="debug-header"><span>PAINEL DE DEBUG</span></div>
+    <div class="debug-content" id="debugContent"></div>
+  </div>
+</main>
+<footer>
+  <div class="status-bar">
+    <span id="stConn" class="s-ok">Layout carregado</span>
+    <span id="stTime"></span>
+    <span id="stUrl" class="st-url"></span>
+  </div>
+</footer>
+
+<script>
+var DEBUG_MODE = true;
+var SANKHYA_API_HARD_LIMIT = 5000;
+var PAGE_SIZE = 20;
+var VIEW_MAX_ROWS = 5000;
+var _baseURL = null;
+var _abortCtrl = null;
+var _kpiCtrl = null;
+var _requestSeq = 0;
+var _toastTimer = null;
+var _defaultFilters = null;
+var _lastSearchKey = '';
+var _isExporting = false;
+var EXPORT_PARALLEL = 5;
+var EXPORT_EXCEL_SHEET_LIMIT = 60000;
+var allRows = [];
+var filtered = [];
+var curPage = 1;
+var kpiSnapshot = { total:0, cred:0, deb:0, saldo:0 };
+
+function $(id){ return document.getElementById(id); }
+function dbg(msg){ var el=$('debugContent'); if(!el || !DEBUG_MODE) return; el.textContent += '['+new Date().toLocaleTimeString('pt-BR')+'] '+msg+'\n'; el.scrollTop = el.scrollHeight; }
+function toast(msg){ var t=$('toast'); $('toastMsg').textContent = msg; t.classList.add('show'); clearTimeout(_toastTimer); _toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3500); }
+function moeda(v){ return (parseFloat(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+function getV(r,k){
+  if(!r) return '';
+  var keys=[k, String(k).toLowerCase(), String(k).toUpperCase()];
+  for(var i=0;i<keys.length;i++){
+    if(r[keys[i]] !== undefined && r[keys[i]] !== null) return r[keys[i]];
+  }
+  return '';
+}
+function fmtMes(v){
+  if(!v) return '';
+  var s = String(v).trim();
+  var m = s.match(/^(\d{4})-(\d{2})$/);
+  if(m) return m[2]+'/'+m[1];
+  var d = new Date(s);
+  if(!isNaN(d.getTime())) return String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+  return s;
+}
+function fmtDate(v){
+  if(!v) return '—';
+  var s = String(v);
+  var m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(m) return m[3]+'/'+m[2]+'/'+m[1];
+  var d = new Date(s);
+  if(!isNaN(d.getTime())) return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+  return s;
+}
+function tick(){ $('stTime').textContent='Atualizado: '+new Date().toLocaleString('pt-BR'); $('stUrl').textContent=getBase(); }
+function statusOk(msg){ var el=$('stConn'); el.className='s-ok'; el.textContent=msg; tick(); }
+function statusErr(msg){ var el=$('stConn'); el.className='s-err'; el.textContent=msg; tick(); }
+function refToIsoIni(yyyymm){ return yyyymm ? yyyymm+'-01T00:00:00' : ''; }
+function refToIsoFimExclusivo(yyyymm){ if(!yyyymm) return ''; var p=yyyymm.split('-'); var dt=new Date(parseInt(p[0],10), parseInt(p[1],10), 1); return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-01T00:00:00'; }
+function dateIsoIni(v){ return v ? v+'T00:00:00' : ''; }
+function dateFimExclusivo(v){ if(!v) return ''; var p=v.split('-'); var dt=new Date(parseInt(p[0],10), parseInt(p[1],10)-1, parseInt(p[2],10)+1); return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0')+'T00:00:00'; }
+function limparDebug(){ if($('debugContent')) $('debugContent').textContent=''; }
+function setState(icon,text,sub){ $('statePH').classList.remove('is-hidden'); $('mainTable').hidden=true; $('pagBar').hidden=true; var nodes=$('statePH').children; nodes[0].textContent=icon; nodes[1].textContent=text; nodes[2].textContent=sub||''; }
+function resetVisualState(){ allRows=[]; filtered=[]; curPage=1; kpiSnapshot={ total:0, cred:0, deb:0, saldo:0 }; $('tbody').innerHTML=''; $('recCount').textContent='0 registros'; atualizarKPIs(kpiSnapshot); setState('UI','Nenhuma consulta realizada','Use os filtros acima e clique em Buscar.'); }
+function getBase(){
+  if(_baseURL) return _baseURL;
+  try { if(window.parent && window.parent.location && window.parent.location.origin){ _baseURL = window.parent.location.origin; return _baseURL; } } catch(e){}
+  if(document.referrer){ try { _baseURL = new URL(document.referrer).origin; return _baseURL; } catch(e2){} }
+  _baseURL = window.location.origin || '';
+  return _baseURL;
+}
+function getFiltros(){
+  return {
+    empresa:$('fEmpresa').value.trim(),
+    refIni:$('fRefIni').value,
+    refFin:$('fRefFin').value,
+    conciliado:$('fConciliado').value,
+    tipo:$('fTipo').value,
+    sit:$('fSit').value,
+    numLoteIni:$('fNumLoteIni').value.trim(),
+    numLoteFim:$('fNumLoteFim').value.trim(),
+    dtMovIni:$('fDtMovIni').value,
+    dtMovFim:$('fDtMovFim').value,
+    numLancIni:$('fNumLancIni').value.trim(),
+    numLancFim:$('fNumLancFim').value.trim(),
+    numDocIni:$('fNumDocIni').value.trim(),
+    numDocFim:$('fNumDocFim').value.trim(),
+    codCtaIni:$('fCodCtaIni').value.trim(),
+    codCtaFim:$('fCodCtaFim').value.trim(),
+    codCencus:$('fCodCencus').value.trim(),
+    codProj:$('fCodProj').value.trim(),
+    codHist:$('fCodHist').value.trim(),
+    vlrIni:$('fVlrIni').value.trim(),
+    vlrFim:$('fVlrFim').value.trim()
+  };
+}
+function ensureNumeric(v,name){ if(v && !/^[-]?\d+(?:[\.,]\d+)?$/.test(String(v))) throw new Error('Campo '+name+' inválido.'); }
+function quoted(v){ return "'"+String(v).replace(/'/g,"''")+"'"; }
+function buildWhereClauses(f){
+  var sql=[];
+  sql.push('FROM VW_UP_LANCAMENTOS_CTB WHERE 1 = 1');
+  if(f.empresa) sql.push('  AND CODEMP = ' + f.empresa);
+  if(f.refIni) sql.push('  AND REFERENCIA >= CONVERT(datetime, ' + quoted(refToIsoIni(f.refIni)) + ', 126)');
+  if(f.refFin) sql.push('  AND REFERENCIA < CONVERT(datetime, ' + quoted(refToIsoFimExclusivo(f.refFin)) + ', 126)');
+  if(f.conciliado) sql.push('  AND CONCILIADO = ' + quoted(f.conciliado));
+  if(f.tipo) sql.push('  AND TIPLANC = ' + quoted(f.tipo));
+  if(f.sit) sql.push('  AND SITUACAO = ' + quoted(f.sit));
+  if(f.numLoteIni) sql.push('  AND NUMLOTE >= ' + f.numLoteIni);
+  if(f.numLoteFim) sql.push('  AND NUMLOTE <= ' + f.numLoteFim);
+  if(f.dtMovIni) sql.push('  AND DTMOV >= CONVERT(datetime, ' + quoted(dateIsoIni(f.dtMovIni)) + ', 126)');
+  if(f.dtMovFim) sql.push('  AND DTMOV < CONVERT(datetime, ' + quoted(dateFimExclusivo(f.dtMovFim)) + ', 126)');
+  if(f.numLancIni) sql.push('  AND NUMLANC >= ' + f.numLancIni);
+  if(f.numLancFim) sql.push('  AND NUMLANC <= ' + f.numLancFim);
+  if(f.numDocIni) sql.push('  AND NUMDOC >= ' + f.numDocIni);
+  if(f.numDocFim) sql.push('  AND NUMDOC <= ' + f.numDocFim);
+  if(f.codCtaIni) sql.push('  AND CODCTACTB >= ' + f.codCtaIni);
+  if(f.codCtaFim) sql.push('  AND CODCTACTB <= ' + f.codCtaFim);
+  if(f.codCencus) sql.push('  AND CODCENCUS = ' + f.codCencus);
+  if(f.codProj) sql.push('  AND CODPROJ = ' + f.codProj);
+  if(f.codHist) sql.push('  AND CODHISTCTB = ' + f.codHist);
+  if(f.vlrIni) sql.push('  AND VLRLANC >= ' + String(f.vlrIni).replace(',','.'));
+  if(f.vlrFim) sql.push('  AND VLRLANC <= ' + String(f.vlrFim).replace(',','.'));
+  return sql;
+}
+function buildSQL(f, offset, limit){
+  var sql=[];
+  var off = offset || 0;
+  var lim = limit || SANKHYA_API_HARD_LIMIT;
+  if(!off){
+    sql.push('SELECT TOP ' + lim + ' *');
+    var baseTop = buildWhereClauses(f);
+    for(var t=0;t<baseTop.length;t++) sql.push(baseTop[t]);
+    sql.push('ORDER BY CODEMP, REFERENCIA, NUMLOTE, NUMLANC, SEQUENCIA, TIPLANC');
+    return sql.join('\n');
+  }
+  var rn1 = off + 1;
+  var rn2 = off + lim;
+  sql.push('SELECT B.* FROM (');
+  sql.push('  SELECT A.*, ROW_NUMBER() OVER (ORDER BY CODEMP, REFERENCIA, NUMLOTE, NUMLANC, SEQUENCIA, TIPLANC) AS RN');
+  sql.push('  FROM (');
+  sql.push('    SELECT *');
+  var base = buildWhereClauses(f);
+  for(var i=0;i<base.length;i++) sql.push('    ' + base[i]);
+  sql.push('  ) A');
+  sql.push(') B');
+  sql.push('WHERE B.RN BETWEEN ' + rn1 + ' AND ' + rn2);
+  return sql.join('\n');
+}
+function buildKpiSQL(f){
+  var sql=[];
+  sql.push('SELECT');
+  sql.push('  COUNT(1) AS TOTAL,');
+  sql.push("  SUM(CASE WHEN TIPLANC = 'R' THEN VLRLANC ELSE 0 END) AS CRED,");
+  sql.push("  SUM(CASE WHEN TIPLANC = 'D' THEN VLRLANC ELSE 0 END) AS DEB,");
+  sql.push("  SUM(CASE WHEN TIPLANC = 'R' THEN VLRLANC ELSE -VLRLANC END) AS SALDO");
+  var base = buildWhereClauses(f);
+  for(var i=0;i<base.length;i++) sql.push(base[i]);
+  return sql.join('\n');
+}
+function buildExportSQL(f, offset, limit){
+  var exportCols = [
+    'NUMLOTE','NUMLANC','REFERENCIA','DTMOV','NUMDOC','AD_NUMDOCFUN','TIPLANC','CONCILIADO',
+    'CTACTB','DESCRCTA','DESCRCENCUS','IDENTIFICACAO','HISTORICO','VLRLANC','VLRCRED','VLRDEB','NOMEUSU','SITUACAO'
+  ];
+  var cols = exportCols.join(', ');
+  var sql=[];
+  var off = offset || 0;
+  var lim = limit || SANKHYA_API_HARD_LIMIT;
+  if(!off){
+    sql.push('SELECT TOP ' + lim + ' ' + cols);
+    var baseTop = buildWhereClauses(f);
+    for(var t=0;t<baseTop.length;t++) sql.push(baseTop[t]);
+    sql.push('ORDER BY CODEMP, REFERENCIA, NUMLOTE, NUMLANC, SEQUENCIA, TIPLANC');
+    return sql.join('\n');
+  }
+  var rn1 = off + 1;
+  var rn2 = off + lim;
+  sql.push('SELECT ' + exportCols.map(function(c){ return 'B.' + c; }).join(', ') + ' FROM (');
+  sql.push('  SELECT A.*, ROW_NUMBER() OVER (ORDER BY A.CODEMP, A.REFERENCIA, A.NUMLOTE, A.NUMLANC, A.SEQUENCIA, A.TIPLANC) AS RN');
+  sql.push('  FROM (');
+  sql.push('    SELECT CODEMP, SEQUENCIA, ' + cols);
+  var base = buildWhereClauses(f);
+  for(var i=0;i<base.length;i++) sql.push('    ' + base[i]);
+  sql.push('  ) A');
+  sql.push(') B');
+  sql.push('WHERE B.RN BETWEEN ' + rn1 + ' AND ' + rn2);
+  return sql.join('\n');
+}
+async function chamarAPI(sql, signal, opts){
+  opts = opts || {};
+  var quiet = !!opts.quiet;
+  var url = getBase() + '/mge/service.sbr?serviceName=DbExplorerSP.executeQuery&outputType=json';
+  if(!quiet) dbg('POST ' + url);
+  var resp = await fetch(url, {
+    method:'POST', credentials:'include', signal:signal,
+    headers:{'Content-Type':'application/json; charset=UTF-8','Accept':'application/json, text/plain, */*','X-Requested-With':'XMLHttpRequest'},
+    body: JSON.stringify({ serviceName:'DbExplorerSP.executeQuery', requestBody:{ sql: sql } })
+  });
+  var text = await resp.text();
+  if(!quiet) dbg('HTTP '+resp.status+' recebido.');
+  if(!resp.ok){
+    throw new Error('HTTP '+resp.status+' - '+(text || 'Falha na chamada.'));
+  }
+  var json;
+  try { json = JSON.parse(text); } catch(e){ throw new Error('Resposta não JSON: '+text.slice(0,400)); }
+  if(String(json.status) === '0') throw new Error(json.statusMessage || 'Erro Sankhya');
+  return json;
+}
+function extrairRows(json){
+  try {
+    var rb = json.responseBody;
+    if(!rb) return [];
+    var fields = rb.fieldsMetadata || [];
+    var rows = rb.rows;
+    if(rows && rows.row !== undefined) rows = Array.isArray(rows.row) ? rows.row : [rows.row];
+    if(!Array.isArray(rows)) rows = Array.isArray(rb) ? rb : [];
+    if(rows.length && Array.isArray(rows[0]) && fields.length){
+      return rows.map(function(row){ var obj={}; for(var i=0;i<fields.length;i++) obj[fields[i].name] = row[i]; return obj; });
+    }
+    return rows;
+  } catch(e){ dbg('Erro ao extrair linhas: '+e.message); return []; }
+}
+function extrairPrimeiraLinha(json){
+  var rows = extrairRows(json);
+  return rows && rows.length ? rows[0] : null;
+}
+function mapKpiRow(row){
+  row = row || {};
+  return {
+    total: parseInt(getV(row,'TOTAL'),10) || 0,
+    cred: parseFloat(getV(row,'CRED')) || 0,
+    deb: parseFloat(getV(row,'DEB')) || 0,
+    saldo: parseFloat(getV(row,'SALDO')) || 0
+  };
+}
+function setKpiLoading(){
+  $('kpiPer').textContent = 'Calculando KPIs sobre o total da consulta...';
+}
+async function calcularKPIsAgregados(f, requestId){
+  try {
+    if(_kpiCtrl) try { _kpiCtrl.abort(); } catch(e){}
+    _kpiCtrl = new AbortController();
+    var sql = buildKpiSQL(f);
+    dbg('Consulta agregada de KPI iniciada.');
+    dbg(sql);
+    var json = await chamarAPI(sql, _kpiCtrl.signal);
+    if(requestId !== _requestSeq) return;
+    var row = extrairPrimeiraLinha(json);
+    kpiSnapshot = mapKpiRow(row);
+    atualizarKPIs(kpiSnapshot);
+    dbg('KPIs agregados concluídos. Total: ' + kpiSnapshot.total.toLocaleString('pt-BR') + ' linha(s).');
+    statusOk('Consulta concluída');
+  } catch(err){
+    if(err && err.name === 'AbortError'){ dbg('Consulta agregada de KPI abortada.'); return; }
+    dbg('Falha ao calcular KPIs agregados: ' + (err && err.message ? err.message : err));
+    $('kpiPer').textContent = 'Grade carregada. Não foi possível atualizar os KPIs totais.';
+  }
+}
+
+function normalizarRows(rows){
+  return rows.map(function(r){
+    var vl = parseFloat(getV(r,'VLRLANC')) || 0;
+    var vc = parseFloat(getV(r,'VLRCRED')) || 0;
+    var vd = parseFloat(getV(r,'VLRDEB')) || 0;
+    return {
+      lote: getV(r,'NUMLOTE'),
+      lanc: getV(r,'NUMLANC'),
+      ref: fmtMes(getV(r,'REFERENCIA')),
+      dtmov: getV(r,'DTMOV'),
+      numdoc: getV(r,'NUMDOC'),
+      numdocfun: getV(r,'AD_NUMDOCFUN') || '',
+      tipo: String(getV(r,'TIPLANC') || ''),
+      conciliado: String(getV(r,'CONCILIADO') || ''),
+      ctactb: getV(r,'CTACTB') || '',
+      descrcta: getV(r,'DESCRCTA') || '',
+      cencus: getV(r,'DESCRCENCUS') || '',
+      projeto: getV(r,'IDENTIFICACAO') || '',
+      hist: getV(r,'HISTORICO') || '',
+      vlrlanc: vl,
+      vlrcred: vc,
+      vlrdeb: vd,
+      mVlr: moeda(vl),
+      mCred: vc ? moeda(vc) : '—',
+      mDeb: vd ? moeda(vd) : '—',
+      usuario: getV(r,'NOMEUSU') || '',
+      sit: String(getV(r,'SITUACAO') || 'N')
+    };
+  });
+}
+function atualizarKPIs(source){
+  var total=0, tc=0, td=0;
+  if(Array.isArray(source)){
+    total = source.length;
+    for(var i=0;i<source.length;i++){ tc += parseFloat(source[i].vlrcred)||0; td += parseFloat(source[i].vlrdeb)||0; }
+  } else if(source){
+    total = parseInt(source.total,10) || 0;
+    tc = parseFloat(source.cred) || 0;
+    td = parseFloat(source.deb) || 0;
+  }
+  var sl = tc - td;
+  $('kpiTotal').textContent = total.toLocaleString('pt-BR');
+  $('kpiCred').textContent = moeda(tc);
+  $('kpiDeb').textContent = moeda(td);
+  $('kpiSaldo').textContent = moeda(sl);
+  $('kpiSaldo').style.color = sl >= 0 ? 'var(--info)' : 'var(--danger)';
+  if(total){
+    var shown = filtered.length || allRows.length || 0;
+    var msg = shown && shown < total ? 'KPIs sobre o total. Grade mostrando ' + shown.toLocaleString('pt-BR') + ' registro(s).' : 'Consulta concluída';
+    $('kpiPer').textContent = msg;
+  } else {
+    $('kpiPer').textContent = 'Sem registros para o filtro informado';
+  }
+}
+function badgeTipo(tipo){ return '<span class="bt '+(tipo==='R'?'bt-R':'bt-D')+'">'+(tipo==='R'?'Crédito':'Débito')+'</span>'; }
+function badgeSit(sit){ return '<span class="bs bs-'+sit+'">'+sit+'</span>'; }
+function badgeConc(v){ if(v==='S') return '<span class="bs bc-S">Sim</span>'; if(v==='N') return '<span class="bs bc-N">Não</span>'; return '—'; }
+function renderTabela(){
+  var total = filtered.length;
+  var pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  curPage = Math.min(curPage, pages);
+  $('recCount').textContent = total.toLocaleString('pt-BR') + ' exibidos';
+  if(!total){ setState('0','Nenhum lançamento encontrado','Revise os filtros e tente novamente.'); return; }
+  $('statePH').classList.add('is-hidden');
+  $('mainTable').hidden = false;
+  var ini = (curPage - 1) * PAGE_SIZE;
+  var slice = filtered.slice(ini, ini + PAGE_SIZE);
+  $('tbody').innerHTML = slice.map(function(r){
+    return '<tr>'+
+      '<td class="td-key">'+r.lote+'/'+r.lanc+'</td>'+
+      '<td>'+r.ref+'</td>'+
+      '<td>'+fmtDate(r.dtmov)+'</td>'+
+      '<td>'+r.numdoc+'</td>'+
+      '<td>'+(r.numdocfun||'—')+'</td>'+
+      '<td>'+badgeTipo(r.tipo)+'</td>'+
+      '<td>'+badgeConc(r.conciliado)+'</td>'+
+      '<td><strong>'+(r.ctactb||'')+'</strong></td>'+
+      '<td class="td-ell" title="'+String(r.descrcta).replace(/"/g,'&quot;')+'">'+(r.descrcta||'')+'</td>'+
+      '<td class="td-ell" title="'+String(r.cencus).replace(/"/g,'&quot;')+'">'+(r.cencus||'')+'</td>'+
+      '<td>'+(r.projeto||'—')+'</td>'+
+      '<td class="td-ell" title="'+String(r.hist).replace(/"/g,'&quot;')+'">'+(r.hist||'')+'</td>'+
+      '<td class="td-val">'+r.mVlr+'</td>'+
+      '<td class="td-val td-cred">'+r.mCred+'</td>'+
+      '<td class="td-val td-deb">'+r.mDeb+'</td>'+
+      '<td>'+(r.usuario||'')+'</td>'+
+      '<td>'+badgeSit(r.sit)+'</td>'+
+      '</tr>';
+  }).join('');
+  $('pagBar').hidden = total <= PAGE_SIZE;
+  $('pagInfo').textContent = 'Pág. ' + curPage + ' de ' + pages + ' - ' + total.toLocaleString('pt-BR') + ' exibidos na grade';
+  $('btnPrev').disabled = curPage <= 1;
+  $('btnNext').disabled = curPage >= pages;
+  var pn = $('pagNums'); pn.innerHTML = '';
+  for(var p=Math.max(1, curPage-2); p<=Math.min(pages, curPage+2); p++){
+    var b=document.createElement('button'); b.type='button'; b.className='pb'+(p===curPage?' active':''); b.textContent=p;
+    b.addEventListener('click', (function(pg){ return function(){ curPage=pg; renderTabela(); }; })(p));
+    pn.appendChild(b);
+  }
+}
+function filtrarTabela(q){
+  var ql = String(q||'').toLowerCase();
+  filtered = ql ? allRows.filter(function(r){
+    var joined = [r.lote,r.lanc,r.ref,fmtDate(r.dtmov),r.numdoc,r.numdocfun,r.tipo,r.conciliado,r.ctactb,r.descrcta,r.cencus,r.projeto,r.hist,r.usuario,r.sit].join(' ').toLowerCase();
+    return joined.indexOf(ql) >= 0;
+  }) : allRows.slice();
+  curPage = 1; renderTabela(); atualizarKPIs(kpiSnapshot);
+}
+function acumularKPIs(acc, rows){
+  for(var i=0;i<rows.length;i++) {
+    acc.total += 1;
+    acc.cred += parseFloat(getV(rows[i],'VLRCRED')) || 0;
+    acc.deb += parseFloat(getV(rows[i],'VLRDEB')) || 0;
+  }
+  acc.saldo = acc.cred - acc.deb;
+}
+
+function currentFiltersKey(f){ return JSON.stringify(f || getFiltros()); }
+function setExportButtonsBusy(busy, kind){
+  _isExporting = !!busy;
+  $('btnCsv').disabled = !!busy;
+  $('btnExcel').disabled = !!busy;
+  $('btnCsv').textContent = busy && kind==='csv' ? 'Gerando CSV...' : 'Exportar CSV completo';
+  $('btnExcel').textContent = busy && kind==='excel' ? 'Gerando Excel...' : 'Exportar Excel completo';
+}
+function exportHeaders(){
+  return ['Lote','Lanç','Referência','Movimento','NumDoc','NumDocFun','Tipo','Conciliado','Conta','DescriçãoConta','CentroResultado','Projeto','Histórico','Valor','Crédito','Débito','Usuário','Situação'];
+}
+function rawTipoLabel(v){ return String(v||'') === 'R' ? 'Crédito' : (String(v||'') === 'D' ? 'Débito' : String(v||'')); }
+function rawConcLabel(v){ return String(v||'') === 'S' ? 'Sim' : (String(v||'') === 'N' ? 'Não' : ''); }
+function viewRowsToExportArrays(rows){
+  var out = new Array(rows.length);
+  for(var i=0;i<rows.length;i++){
+    var r = rows[i];
+    out[i] = [r.lote,r.lanc,r.ref,fmtDate(r.dtmov),r.numdoc,r.numdocfun,rawTipoLabel(r.tipo),rawConcLabel(r.conciliado),r.ctactb,r.descrcta,r.cencus,r.projeto,r.hist,r.vlrlanc,r.vlrcred,r.vlrdeb,r.usuario,r.sit];
+  }
+  return out;
+}
+function rawRowsToExportArrays(rows){
+  var out = new Array(rows.length);
+  for(var i=0;i<rows.length;i++){
+    var r = rows[i];
+    out[i] = [
+      getV(r,'NUMLOTE'), getV(r,'NUMLANC'), fmtMes(getV(r,'REFERENCIA')), fmtDate(getV(r,'DTMOV')), getV(r,'NUMDOC'), getV(r,'AD_NUMDOCFUN')||'',
+      rawTipoLabel(getV(r,'TIPLANC')), rawConcLabel(getV(r,'CONCILIADO')), getV(r,'CTACTB')||'', getV(r,'DESCRCTA')||'', getV(r,'DESCRCENCUS')||'',
+      getV(r,'IDENTIFICACAO')||'', getV(r,'HISTORICO')||'', getV(r,'VLRLANC'), getV(r,'VLRCRED'), getV(r,'VLRDEB'), getV(r,'NOMEUSU')||'', getV(r,'SITUACAO')||''
+    ];
+  }
+  return out;
+}
+function csvEscape(v){ var s = v == null ? '' : String(v); return '"' + s.replace(/"/g,'""') + '"'; }
+function arraysToCsvChunk(arrays){
+  var lines = new Array(arrays.length);
+  for(var i=0;i<arrays.length;i++){
+    var cols = arrays[i];
+    var escaped = new Array(cols.length);
+    for(var j=0;j<cols.length;j++) escaped[j] = csvEscape(cols[j]);
+    lines[i] = escaped.join(';');
+  }
+  return lines.join('\r\n') + '\r\n';
+}
+function xmlEscape(v){
+  return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+}
+function excelCell(v, numeric){
+  if(v == null || v === '') return '<Cell><Data ss:Type="String"></Data></Cell>';
+  if(numeric){
+    var n = Number(String(v).replace(',','.'));
+    if(!isNaN(n)) return '<Cell><Data ss:Type="Number">' + n + '</Data></Cell>';
+  }
+  return '<Cell><Data ss:Type="String">' + xmlEscape(v) + '</Data></Cell>';
+}
+function arraysToExcelRows(arrays){
+  var rows = new Array(arrays.length);
+  for(var i=0;i<arrays.length;i++){
+    var a = arrays[i];
+    rows[i] = '<Row>' +
+      excelCell(a[0], true) + excelCell(a[1], true) + excelCell(a[2], false) + excelCell(a[3], false) +
+      excelCell(a[4], true) + excelCell(a[5], false) + excelCell(a[6], false) + excelCell(a[7], false) +
+      excelCell(a[8], false) + excelCell(a[9], false) + excelCell(a[10], false) + excelCell(a[11], false) +
+      excelCell(a[12], false) + excelCell(a[13], true) + excelCell(a[14], true) + excelCell(a[15], true) +
+      excelCell(a[16], false) + excelCell(a[17], false) + '</Row>';
+  }
+  return rows.join('');
+}
+async function iterarExportacao(f, handlers){
+  handlers = handlers || {};
+  var total = 0;
+  var rodada = 0;
+  var offset = 0;
+  var limit = SANKHYA_API_HARD_LIMIT;
+  var parallel = EXPORT_PARALLEL;
+  var filtrosKey = currentFiltersKey(f);
+  if(handlers.onStart) handlers.onStart({parallel:parallel, limit:limit, totalEstimado:kpiSnapshot.total || 0});
+  if(_lastSearchKey === filtrosKey && allRows && allRows.length){
+    total += allRows.length;
+    if(handlers.onChunk) await handlers.onChunk(viewRowsToExportArrays(allRows), {source:'view', round:0, chunk:0, count:allRows.length, total:total});
+    offset = allRows.length;
+    if(allRows.length < limit){
+      if(handlers.onFinish) handlers.onFinish({total:total});
+      return total;
+    }
+  }
+  while(true){
+    rodada++;
+    var proms = [];
+    for(var p=0; p<parallel; p++){
+      proms.push(chamarAPI(buildExportSQL(f, offset + (p * limit), limit), null, {quiet:true}));
+    }
+    var res = await Promise.all(proms);
+    var parar = false;
+    var rodadaTotal = 0;
+    for(var i=0; i<res.length; i++){
+      var rows = extrairRows(res[i]);
+      var count = rows.length;
+      rodadaTotal += count;
+      if(count){
+        total += count;
+        if(handlers.onChunk) await handlers.onChunk(rawRowsToExportArrays(rows), {source:'api', round:rodada, chunk:i+1, count:count, total:total});
+      }
+      if(count < limit) parar = true;
+    }
+    if(handlers.onRound) handlers.onRound({round:rodada, roundTotal:rodadaTotal, total:total});
+    if(parar) break;
+    offset += parallel * limit;
+  }
+  if(handlers.onFinish) handlers.onFinish({total:total});
+  return total;
+}
+function updateResumo(){
+  var f = getFiltros(); var chips=[];
+  if(f.empresa) chips.push('Empresa: '+f.empresa);
+  if(f.refIni || f.refFin) chips.push('Referência: '+(f.refIni?fmtMes(f.refIni):'—')+' até '+(f.refFin?fmtMes(f.refFin):'—'));
+  if(f.conciliado) chips.push('Conciliado: '+(f.conciliado==='S'?'Sim':'Não'));
+  if(f.tipo) chips.push('Tipo: '+(f.tipo==='R'?'Crédito':'Débito'));
+  if(f.sit) chips.push('Situação: '+({N:'Normal',E:'Encerrado',C:'Cancelado'}[f.sit]||f.sit));
+  if(f.numLoteIni || f.numLoteFim) chips.push('Lote: '+(f.numLoteIni||'—')+' até '+(f.numLoteFim||'—'));
+  if(f.dtMovIni || f.dtMovFim) chips.push('Movimento: '+(f.dtMovIni||'—')+' até '+(f.dtMovFim||'—'));
+  if(f.numLancIni || f.numLancFim) chips.push('Lançamento: '+(f.numLancIni||'—')+' até '+(f.numLancFim||'—'));
+  if(f.numDocIni || f.numDocFim) chips.push('Documento: '+(f.numDocIni||'—')+' até '+(f.numDocFim||'—'));
+  if(f.codCtaIni || f.codCtaFim) chips.push('Conta: '+(f.codCtaIni||'—')+' até '+(f.codCtaFim||'—'));
+  if(f.codCencus) chips.push('Centro: '+f.codCencus);
+  if(f.codProj) chips.push('Projeto: '+f.codProj);
+  if(f.codHist) chips.push('Histórico: '+f.codHist);
+  if(f.vlrIni || f.vlrFim) chips.push('Valor: '+(f.vlrIni||'—')+' até '+(f.vlrFim||'—'));
+  $('chipsResumo').innerHTML = chips.length ? chips.map(function(c){ return '<span class="chip">'+c+'</span>'; }).join('') : '<span class="chip chip-empty">Nenhum filtro adicional aplicado</span>';
+}
+function limparTudo(){
+  for(var id in _defaultFilters){ if(_defaultFilters.hasOwnProperty(id)) $(id).value = _defaultFilters[id]; }
+  $('tblSearch').value='';
+  updateResumo();
+  resetVisualState();
+  statusOk('Filtros restaurados');
+  toast('Filtros restaurados.');
+}
+function toggleAdvanced(){
+  var panel = $('advancedFilters'); var btn = $('btnMaisFiltros');
+  if(panel.hasAttribute('hidden')){ panel.removeAttribute('hidden'); btn.setAttribute('aria-expanded','true'); btn.textContent='Ocultar filtros'; }
+  else { panel.setAttribute('hidden','hidden'); btn.setAttribute('aria-expanded','false'); btn.textContent='Mais filtros'; }
+}
+function salvarDefaults(){
+  _defaultFilters = { fEmpresa:$('fEmpresa').value, fRefIni:$('fRefIni').value, fRefFin:$('fRefFin').value, fConciliado:$('fConciliado').value, fTipo:$('fTipo').value, fSit:$('fSit').value, fNumLoteIni:'', fNumLoteFim:'', fDtMovIni:'', fDtMovFim:'', fNumLancIni:'', fNumLancFim:'', fNumDocIni:'', fNumDocFim:'', fCodCtaIni:'', fCodCtaFim:'', fCodCencus:'', fCodProj:'', fCodHist:'', fVlrIni:'', fVlrFim:'' };
+}
+function initDefaults(){
+  var now = new Date(); var prev = new Date(now.getFullYear(), now.getMonth()-1, 1);
+  $('fRefIni').value = prev.getFullYear()+'-'+String(prev.getMonth()+1).padStart(2,'0');
+  $('fRefFin').value = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+}
+function validarFiltros(f){
+  if(!f.empresa) throw new Error('Informe a empresa.');
+  if(!/^\d+$/.test(f.empresa)) throw new Error('Empresa inválida.');
+  if(!f.refIni || !f.refFin) throw new Error('Informe a referência inicial e final.');
+  var list = [
+    [f.numLoteIni,'Núm. lote inicial'], [f.numLoteFim,'Núm. lote final'], [f.numLancIni,'Núm. lançamento inicial'], [f.numLancFim,'Núm. lançamento final'],
+    [f.numDocIni,'Documento inicial'], [f.numDocFim,'Documento final'], [f.codCtaIni,'Conta inicial'], [f.codCtaFim,'Conta final'], [f.codCencus,'Centro de resultados'], [f.codProj,'Projeto'], [f.codHist,'Histórico'], [f.vlrIni,'Valor inicial'], [f.vlrFim,'Valor final']
+  ];
+  for(var i=0;i<list.length;i++) ensureNumeric(list[i][0], list[i][1]);
+  if(f.refIni > f.refFin){ var aux=f.refIni; f.refIni=f.refFin; f.refFin=aux; $('fRefIni').value=f.refIni; $('fRefFin').value=f.refFin; }
+}
+async function buscarDados(){
+  var requestId = ++_requestSeq;
+  try {
+    var f = getFiltros();
+    validarFiltros(f);
+    updateResumo();
+    limparDebug();
+    if(_abortCtrl) try { _abortCtrl.abort(); } catch(e){}
+    if(_kpiCtrl) try { _kpiCtrl.abort(); } catch(e){}
+    _abortCtrl = new AbortController();
+    $('btnBuscar').disabled = true;
+    statusOk('Consultando Sankhya...');
+    setState('…','Consultando o Sankhya','Carregando a grade inicial com prioridade.');
+    dbg('Busca iniciada.');
+    dbg('Estratégia de performance: grade primeiro, KPIs totais por consulta agregada em background.');
+    dbg('Grade limitada aos primeiros ' + VIEW_MAX_ROWS.toLocaleString('pt-BR') + ' registros.');
+
+    var sql = buildSQL(f, 0, VIEW_MAX_ROWS);
+    dbg(sql);
+    var json = await chamarAPI(sql, _abortCtrl.signal);
+    if(requestId !== _requestSeq) return;
+
+    var rows = extrairRows(json);
+    _lastSearchKey = currentFiltersKey(f);
+    dbg('Grade inicial: ' + rows.length.toLocaleString('pt-BR') + ' linha(s).');
+    allRows = normalizarRows(rows.slice(0, VIEW_MAX_ROWS));
+    filtered = allRows.slice();
+    curPage = 1;
+    kpiSnapshot = { total: allRows.length, cred:0, deb:0, saldo:0 };
+    if(allRows.length){
+      for(var i=0;i<allRows.length;i++){
+        kpiSnapshot.cred += parseFloat(allRows[i].vlrcred) || 0;
+        kpiSnapshot.deb += parseFloat(allRows[i].vlrdeb) || 0;
+      }
+      kpiSnapshot.saldo = kpiSnapshot.cred - kpiSnapshot.deb;
+    }
+    if($('tblSearch').value) filtrarTabela($('tblSearch').value); else { renderTabela(); atualizarKPIs(kpiSnapshot); }
+    setKpiLoading();
+    statusOk('Grade carregada. Calculando KPIs totais...');
+    toast(allRows.length ? 'Grade carregada. Atualizando KPIs totais...' : 'Consulta realizada sem registros.');
+    dbg('Grade renderizada sem esperar a apuração total.');
+
+    calcularKPIsAgregados(f, requestId);
+  } catch(err){
+    var msg = err && err.message ? err.message : String(err);
+    if(err && err.name === 'AbortError'){ dbg('Busca abortada.'); return; }
+    dbg('ERRO: '+msg);
+    statusErr('Falha na consulta');
+    setState('!','Falha ao consultar',''+msg);
+    toast('Erro na consulta: '+msg);
+  } finally {
+    if(requestId === _requestSeq) $('btnBuscar').disabled = false;
+  }
+}
+async function exportarCSV(){
+  if(_isExporting) return;
+  try {
+    var f = getFiltros();
+    validarFiltros(f);
+    setExportButtonsBusy(true, 'csv');
+    statusOk('Preparando exportação CSV completa...');
+    toast('Preparando CSV completo. Aguarde...');
+    var parts = ['﻿', arraysToCsvChunk([exportHeaders()])];
+    var total = await iterarExportacao(f, {
+      onStart:function(meta){ dbg('Exportação CSV otimizada iniciada. ' + meta.parallel + ' chamadas paralelas de ' + meta.limit.toLocaleString('pt-BR') + ' linhas.'); },
+      onChunk:function(arrays, meta){ parts.push(arraysToCsvChunk(arrays)); if(meta.round && meta.chunk === 1) statusOk('Gerando CSV completo... ' + meta.total.toLocaleString('pt-BR') + ' linhas processadas'); },
+      onRound:function(meta){ dbg('CSV rodada ' + meta.round + ': ' + meta.roundTotal.toLocaleString('pt-BR') + ' linha(s). Total: ' + meta.total.toLocaleString('pt-BR') + '.'); },
+      onFinish:function(meta){ dbg('CSV concluído. Total exportado: ' + meta.total.toLocaleString('pt-BR') + ' linha(s).'); }
+    });
+    if(!total){ toast('Não há dados para exportar.'); return; }
+    var blob = new Blob(parts, {type:'text/csv;charset=utf-8;'});
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'lancamentos_contabeis_completo.csv'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    statusOk('CSV completo gerado');
+    toast('CSV completo gerado com ' + total.toLocaleString('pt-BR') + ' registro(s).');
+  } catch(err){
+    var msg = err && err.message ? err.message : String(err);
+    dbg('Falha na exportação CSV: ' + msg);
+    statusErr('Falha na exportação CSV');
+    toast('Erro ao exportar CSV: ' + msg);
+  } finally {
+    setExportButtonsBusy(false);
+  }
+}
+async function exportarExcel(){
+  if(_isExporting) return;
+  try {
+    var f = getFiltros();
+    validarFiltros(f);
+    setExportButtonsBusy(true, 'excel');
+    statusOk('Preparando exportação Excel completa...');
+    toast('Preparando Excel completo. Aguarde...');
+    var parts = [];
+    parts.push('<?xml version="1.0"?>');
+    parts.push('<?mso-application progid="Excel.Sheet"?>');
+    parts.push('<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">');
+    var headers = exportHeaders();
+    var sheetIndex = 0;
+    var sheetRows = 0;
+    function openSheet(){
+      sheetIndex++;
+      sheetRows = 0;
+      parts.push('<Worksheet ss:Name="Exportacao_' + sheetIndex + '"><Table>');
+      parts.push(arraysToExcelRows([headers]));
+    }
+    function closeSheet(){ parts.push('</Table></Worksheet>'); }
+    openSheet();
+    var total = await iterarExportacao(f, {
+      onStart:function(meta){ dbg('Exportação Excel otimizada iniciada. ' + meta.parallel + ' chamadas paralelas de ' + meta.limit.toLocaleString('pt-BR') + ' linhas.'); },
+      onChunk:function(arrays, meta){
+        var start = 0;
+        while(start < arrays.length){
+          var remaining = EXPORT_EXCEL_SHEET_LIMIT - sheetRows;
+          if(remaining <= 0){ closeSheet(); openSheet(); remaining = EXPORT_EXCEL_SHEET_LIMIT; }
+          var slice = arrays.slice(start, start + remaining);
+          parts.push(arraysToExcelRows(slice));
+          sheetRows += slice.length;
+          start += slice.length;
+        }
+        if(meta.round && meta.chunk === 1) statusOk('Gerando Excel completo... ' + meta.total.toLocaleString('pt-BR') + ' linhas processadas');
+      },
+      onRound:function(meta){ dbg('Excel rodada ' + meta.round + ': ' + meta.roundTotal.toLocaleString('pt-BR') + ' linha(s). Total: ' + meta.total.toLocaleString('pt-BR') + '.'); },
+      onFinish:function(meta){ dbg('Excel concluído. Total exportado: ' + meta.total.toLocaleString('pt-BR') + ' linha(s). Planilhas: ' + sheetIndex + '.'); }
+    });
+    if(!total){ toast('Não há dados para exportar.'); return; }
+    closeSheet();
+    parts.push('</Workbook>');
+    var blob = new Blob(parts, {type:'application/vnd.ms-excel;charset=utf-8;'});
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'lancamentos_contabeis_completo.xls'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    statusOk('Excel completo gerado');
+    toast('Excel completo gerado com ' + total.toLocaleString('pt-BR') + ' registro(s).');
+  } catch(err){
+    var msg = err && err.message ? err.message : String(err);
+    dbg('Falha na exportação Excel: ' + msg);
+    statusErr('Falha na exportação Excel');
+    toast('Erro ao exportar Excel: ' + msg);
+  } finally {
+    setExportButtonsBusy(false);
+  }
+}
+
+function bindEvents(){
+  $('filtrosLancamentos').addEventListener('submit', function(ev){ ev.preventDefault(); });
+  $('btnBuscar').addEventListener('click', buscarDados);
+  $('btnLimpar').addEventListener('click', limparTudo);
+  $('btnMaisFiltros').addEventListener('click', toggleAdvanced);
+  $('tblSearch').addEventListener('input', function(){ filtrarTabela(this.value); });
+  $('btnPrev').addEventListener('click', function(){ if(curPage>1){ curPage--; renderTabela(); } });
+  $('btnNext').addEventListener('click', function(){ var pages=Math.ceil(filtered.length/PAGE_SIZE); if(curPage<pages){ curPage++; renderTabela(); } });
+  $('btnCsv').addEventListener('click', exportarCSV);
+  $('btnExcel').addEventListener('click', exportarExcel);
+  var ids=['fEmpresa','fRefIni','fRefFin','fConciliado','fTipo','fSit','fNumLoteIni','fNumLoteFim','fDtMovIni','fDtMovFim','fNumLancIni','fNumLancFim','fNumDocIni','fNumDocFim','fCodCtaIni','fCodCtaFim','fCodCencus','fCodProj','fCodHist','fVlrIni','fVlrFim'];
+  ids.forEach(function(id){ $(id).addEventListener('change', updateResumo); $(id).addEventListener('input', updateResumo); });
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  initDefaults(); salvarDefaults(); bindEvents(); updateResumo(); resetVisualState(); statusOk('Tela carregada'); dbg('Tela inicializada.'); tick();
+});
+</script>
+</body>
+</html>
